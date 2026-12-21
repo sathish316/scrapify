@@ -2,6 +2,10 @@
 
 ScrApify is a library to build APIs by scraping static sites and use data as models or JSON APIs
 
+### Requirements
+
+Ruby 3.2 or newer (developed and tested on Ruby 4.0).
+
 ### Installation
 
 ```
@@ -100,6 +104,13 @@ end
 ```
 
 Jsonify scraps url and exposes index and show urls as JSON APIs
+
+## Development
+
+```
+$ bundle install
+$ bundle exec rake spec
+```
 
 ## License
 

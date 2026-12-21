@@ -17,7 +17,7 @@ module Scrapify
       super
     end
 
-    def respond_to?(method, include_private=false)
+    def respond_to_missing?(method, include_private = false)
       @scraper.respond_to?(method, include_private) || super
     end
   end
