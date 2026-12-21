@@ -1,11 +1,12 @@
-require 'rubygems'
 require 'bundler/setup'
-require 'rspec/mocks'
-require 'fakeweb'
+require 'webmock/rspec'
 
 require 'scrapify'
-Dir["./spec/shared/*.rb"].each {|f| require File.expand_path(f)}
+Dir[File.expand_path('shared/*.rb', __dir__)].sort.each { |f| require f }
 
 RSpec.configure do |config|
   config.mock_with :mocha
+  config.expect_with :rspec do |expectations|
+    expectations.syntax = :expect
+  end
 end

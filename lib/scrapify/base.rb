@@ -36,12 +36,12 @@ module Scrapify
           self.doc ||= parse_html
           self.doc.send(parser, selector).map do |element|
             if block
-              yield element
+              block.call(element)
             else
               content = element.content
               if matcher
-                match_data = content.scan(matcher).map &:first
-                options[:array] ? match_data : match_data.first
+                match_data = content.scan(matcher).map(&:first)
+                to_array ? match_data : match_data.first
               else
                 content.strip
               end
@@ -64,7 +64,7 @@ module Scrapify
       private
 
       def add_attribute(name)
-        self.attribute_names ||= [] 
+        self.attribute_names ||= []
         self.attribute_names << name
       end
 
@@ -90,7 +90,7 @@ module Scrapify
           http.verify_mode = OpenSSL::SSL::VERIFY_NONE
         end
         request = Net::HTTP::Get.new(uri.request_uri)
-        response = http.request(request)
+        http.request(request)
       end
 
       def http_header

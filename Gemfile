@@ -1,11 +1,11 @@
-source "http://rubygems.org"
+source "https://rubygems.org"
 
-# Specify your gem's dependencies in apify.gemspec
+# Runtime dependencies are declared in scrapify.gemspec
 gemspec
-gem 'rake'
-gem 'rspec'
-gem 'mocha'
-gem 'fakeweb'
-gem 'activesupport'
-gem 'nokogiri'
-gem 'json'
+
+group :development, :test do
+  gem "rake", "~> 13.4"
+  gem "rspec", "~> 3.13"
+  gem "mocha", "~> 3.1"
+  gem "webmock", "~> 5.1"
+end

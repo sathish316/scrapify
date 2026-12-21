@@ -2,7 +2,7 @@ require 'spec_helper'
 require 'test_models'
 require 'active_support/core_ext/hash/keys'
 
-describe Scrapify::Scraper do
+RSpec.describe Scrapify::Scraper do
   def self.attributes
     {:name => {:css => ".menu_lft li a"},
                 :image_url => {:xpath => "//li//input//@value"},

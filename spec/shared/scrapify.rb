@@ -1,11 +1,13 @@
 shared_examples_for "Scrapify" do |klass_or_object|
   before do
     @pizza_url = "http://www.dominos.co.in/menuDetails_ajx.php?catgId=1"
-    FakeWeb.register_uri :get, @pizza_url,
-                         :cache_control => "private, s-maxage=0, max-age=0, must-revalidate",
-                         :age           => 51592,
-                         :length        => 12312,
-                         :body          => <<-HTML
+    stub_request(:get, @pizza_url).to_return(
+      status: 200,
+      headers: {
+        "Cache-Control" => "private, s-maxage=0, max-age=0, must-revalidate",
+        "Age"           => "51592"
+      },
+      body: <<-HTML
       <ul class="menu_lft">
         <li>
           <a>  chicken supreme  </a><input value="chicken.jpg">
@@ -50,51 +52,52 @@ shared_examples_for "Scrapify" do |klass_or_object|
         </li>
       </ul>
     HTML
+    )
   end
 
   it "should return attribute names" do
-    klass_or_object.attribute_names.should == [:name, :image_url, :price, :ingredients, :ingredient_urls]
+    expect(klass_or_object.attribute_names).to eq([:name, :image_url, :price, :ingredients, :ingredient_urls])
   end
 
   describe "html" do
     it "should store url" do
-      klass_or_object.url.should == @pizza_url
+      expect(klass_or_object.url).to eq(@pizza_url)
     end
 
     it "should parse html and fetch attributes using css" do
-      klass_or_object.name_values.should == ['chicken supreme', "veg\nsupreme", 'pepperoni', 'chicken golden delight']
+      expect(klass_or_object.name_values).to eq(['chicken supreme', "veg\nsupreme", 'pepperoni', 'chicken golden delight'])
     end
 
     it "should parse html and fetch attributes using xpath" do
-      klass_or_object.image_url_values.should == ['chicken.jpg', 'veg.jpg', 'pepperoni.jpg', 'golden.jpg']
+      expect(klass_or_object.image_url_values).to eq(['chicken.jpg', 'veg.jpg', 'pepperoni.jpg', 'golden.jpg'])
     end
 
     it "should parse html and extract attributes using regex" do
-      klass_or_object.price_values.should == ['1.23', '2.34', '3.45', '4.56']
+      expect(klass_or_object.price_values).to eq(['1.23', '2.34', '3.45', '4.56'])
     end
 
     it "should parse html and extract multiple attributes using regex" do
-      klass_or_object.ingredients_values.should == [['corn','tomato'], ['mushroom','jalapeno'], [], []]
+      expect(klass_or_object.ingredients_values).to eq([['corn','tomato'], ['mushroom','jalapeno'], [], []])
     end
 
     it 'should accept block to yield attribute values' do
-      klass_or_object.ingredient_urls_values.should == [[], [], [], ['chicken.html', 'delight.html']]
+      expect(klass_or_object.ingredient_urls_values).to eq([[], [], [], ['chicken.html', 'delight.html']])
     end
 
     it "should strip content" do
-      klass_or_object.first.name.should == 'chicken supreme'
+      expect(klass_or_object.first.name).to eq('chicken supreme')
     end
 
     it "should replace br with newline" do
-      klass_or_object.all[1].name.should == "veg\nsupreme"
+      expect(klass_or_object.all[1].name).to eq("veg\nsupreme")
     end
 
     describe "cache headers" do
       it "should return the http headers" do
-        klass_or_object.http_cache_header.should == {
+        expect(klass_or_object.http_cache_header).to eq({
            "cache-control" => "private, s-maxage=0, max-age=0, must-revalidate",
-           "age"           => 51592,
-        }
+           "age"           => "51592",
+        })
       end
     end
   end
@@ -102,81 +105,81 @@ shared_examples_for "Scrapify" do |klass_or_object|
   describe "find" do
     it "should find element by key" do
       pizza = klass_or_object.find('pepperoni')
-      pizza.should_not be_nil
-      pizza.name.should == 'pepperoni'
-      pizza.image_url.should == 'pepperoni.jpg'
+      expect(pizza).not_to be_nil
+      expect(pizza.name).to eq('pepperoni')
+      expect(pizza.image_url).to eq('pepperoni.jpg')
     end
 
     it "should be nil if element does not exist" do
       pizza = klass_or_object.find('mushroom')
-      pizza.should be_nil
+      expect(pizza).to be_nil
     end
   end
 
   describe "first" do
     it "should fetch first matching element" do
       first_pizza = klass_or_object.first
-      first_pizza.name.should == 'chicken supreme'
-      first_pizza.image_url.should == 'chicken.jpg'
+      expect(first_pizza.name).to eq('chicken supreme')
+      expect(first_pizza.image_url).to eq('chicken.jpg')
     end
   end
 
   describe "last" do
     it "should fetch last matching element" do
       last_pizza = klass_or_object.last
-      last_pizza.name.should == "chicken golden delight"
-      last_pizza.image_url.should == 'golden.jpg'
+      expect(last_pizza.name).to eq("chicken golden delight")
+      expect(last_pizza.image_url).to eq('golden.jpg')
     end
   end
 
   describe "all" do
     it "should fetch all objects" do
       pizzas = klass_or_object.all
-      pizzas.size.should == 4
-      pizzas.map(&:name).should == ['chicken supreme', "veg\nsupreme", 'pepperoni', 'chicken golden delight']
-      pizzas.map(&:image_url).should == ['chicken.jpg', 'veg.jpg', 'pepperoni.jpg', 'golden.jpg']
+      expect(pizzas.size).to eq(4)
+      expect(pizzas.map(&:name)).to eq(['chicken supreme', "veg\nsupreme", 'pepperoni', 'chicken golden delight'])
+      expect(pizzas.map(&:image_url)).to eq(['chicken.jpg', 'veg.jpg', 'pepperoni.jpg', 'golden.jpg'])
     end
   end
 
   describe "count" do
     it "should return number of matching elements" do
-      klass_or_object.count.should == 4
+      expect(klass_or_object.count).to eq(4)
     end
   end
 
   describe "attributes" do
     it "should return attributes hash" do
       first_pizza = klass_or_object.first
-      first_pizza.attributes.should == {
+      expect(first_pizza.attributes).to eq({
         name: "chicken supreme",
         image_url: "chicken.jpg",
         price: '1.23',
         ingredients: ['corn', 'tomato'],
         ingredient_urls: []
-      }
+      })
     end
   end
 
   describe "to_json" do
     it "should convert attributes to json" do
       first_pizza = klass_or_object.first
-      first_pizza.to_json.should == {
+      expect(first_pizza.to_json).to eq({
         name: "chicken supreme",
         image_url: "chicken.jpg",
         price: '1.23',
         ingredients: ['corn', 'tomato'],
         ingredient_urls: []
-      }.to_json
+      }.to_json)
     end
 
     it "should convert array to json" do
       pizzas = klass_or_object.all
-      pizzas.to_json.should == [
+      expect(pizzas.to_json).to eq([
         {name: "chicken supreme", image_url: "chicken.jpg", price: '1.23', ingredients: ['corn', 'tomato'], :ingredient_urls => []},
         {name: "veg\nsupreme", image_url: "veg.jpg", price: '2.34', ingredients: ['mushroom', 'jalapeno'], :ingredient_urls => []},
         {name: "pepperoni", image_url: "pepperoni.jpg", price: '3.45', ingredients: [], :ingredient_urls => []},
         {name: "chicken golden delight", image_url: "golden.jpg", price: '4.56', ingredients: [], :ingredient_urls => ['chicken.html', 'delight.html']},
-      ].to_json
+      ].to_json)
     end
   end
 
@@ -187,12 +190,12 @@ shared_examples_for "Scrapify" do |klass_or_object|
   it_behaves_like '#finder', klass_or_object, :name => 'chicken golden delight', :image_url => 'golden.jpg', :price => '4.56', :ingredient_urls => ['chicken.html', 'delight.html']
 
   it 'should return empty array if object is not found' do
-    klass_or_object.where(:name => 'does not exist').should be_empty
+    expect(klass_or_object.where(:name => 'does not exist')).to be_empty
   end
 
   it 'should throw exception if attribute is not defined' do
-    lambda {
+    expect {
       klass_or_object.where(:some_attribute => 'chicken golden delight')
-    }.should raise_error(Scrapify::AttributeDoesNotExist)
+    }.to raise_error(Scrapify::AttributeDoesNotExist)
   end
 end
