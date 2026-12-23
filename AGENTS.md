@@ -35,8 +35,8 @@ Skills live in `.agents/skills`, and `.claude/skills` is a symlink to it.
 which picks the right workflow for a task), the `pdlc-*` product development
 skills, and `ponytail-review` for reviewing a change before a PR.
 
-The skills come from git repos pinned as submodules in `.agents/skills-repos`.
-After cloning, and after editing `.agents/skills.yaml`, run
+The skills come from git repos pinned as submodules in `.agents/skills-repos`,
+which `git clone --recurse-submodules` leaves out. After cloning, and after editing `.agents/skills.yaml`, run
 `.agents/install-skills.sh`. Don't edit files under `.agents/skills-repos`:
 change a source's `ref` in `.agents/skills.yaml` instead. A skill made for this
 repo alone goes in `.agents/skills/<name>/SKILL.md` as a normal folder.

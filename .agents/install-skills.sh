@@ -103,14 +103,18 @@ while IFS=$'\037' read -r name url ref path include exclude <&3; do
   if ! git config -f .gitmodules --get "submodule.$sub.url" >/dev/null 2>&1; then
     say "adding submodule $sub ($url)"
     git submodule add --quiet --depth 1 "$url" "$sub"
-    git config -f .gitmodules "submodule.$sub.shallow" true
   elif [ "$(git config -f .gitmodules --get "submodule.$sub.url")" != "$url" ]; then
     say "changing the url of $sub to $url"
     git submodule set-url -- "$sub" "$url"
     git -C "$sub" remote set-url origin "$url" 2>/dev/null || true
   fi
+  # update = none keeps `git clone --recurse-submodules` and other recursive
+  # updates out of the skills repos (and their own submodules, which can need
+  # access a clone doesn't have); this installer checks them out itself.
+  git config -f .gitmodules "submodule.$sub.shallow" true
+  git config -f .gitmodules "submodule.$sub.update" none
   if [ ! -e "$sub/.git" ]; then
-    git submodule update --quiet --init --depth 1 -- "$sub"
+    git -c "submodule.$sub.update=checkout" submodule update --quiet --init --depth 1 -- "$sub"
   fi
   if [ "$(git -C "$sub" rev-parse HEAD)" != "$ref" ]; then
     if ! git -C "$sub" cat-file -e "$ref^{commit}" 2>/dev/null; then
